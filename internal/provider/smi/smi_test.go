@@ -167,6 +167,43 @@ func TestIxsmi(t *testing.T) {
 	}
 }
 
+func TestIxsmiProcs(t *testing.T) {
+	got, err := parseIxsmi([]byte(fixture(t, "ixsmi.xml")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := got[0].Procs
+	if len(p) != 1 || p[0].PID != 21039 || p[0].Name != "/usr/local/bin/python3" || p[0].Metrics[device.MemUsed] != 27664*mib {
+		t.Fatalf("procs %+v", p)
+	}
+	if !strings.HasPrefix(p[0].Command, "/usr/local/bin/python3 -c ") {
+		t.Errorf("command %q", p[0].Command)
+	}
+}
+
+// CoreX 5.0 names the holder without arguments and leaves <processes>
+// empty on idle devices.
+func TestIxsmiCoreX5(t *testing.T) {
+	got, err := parseIxsmi([]byte(fixture(t, "ixsmi_corex5.xml")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	check(t, got,
+		want{0, "Iluvatar MR-V100", "GPU-00000000-0000-5000-8000-000000000001", 0, 53, 41, 31312 * mib, 32768 * mib},
+		want{1, "Iluvatar MR-V100", "GPU-00000000-0000-5000-8000-000000000002", 0, 45, 39, 66 * mib, 32768 * mib},
+	)
+	p := got[0].Procs
+	if len(p) != 1 || p[0].PID != 190201 || p[0].Name != "VLLM::EngineCore" || p[0].Metrics[device.MemUsed] != 31226*mib {
+		t.Fatalf("procs %+v", p)
+	}
+	if p[0].Command != "" {
+		t.Errorf("command %q, want empty so /proc fills it", p[0].Command)
+	}
+	if len(got[1].Procs) != 0 {
+		t.Errorf("idle device procs %+v", got[1].Procs)
+	}
+}
+
 func TestXpuSmi(t *testing.T) {
 	check(t, parseXpuSmi(fixture(t, "xpusmi.txt")+"garbage line\n"),
 		want{0, "Kunlunxin P800 OAM", "02K15K624CV00304", 0, 36, 86, 90440 * mib, 98304 * mib},

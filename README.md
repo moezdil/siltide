@@ -39,7 +39,7 @@ the vendor's own tool does not report it, so neither do we.
 | Cambricon | MLUs | `cnmon` | yes |
 | Enflame | GCUs | `efsmi` | no |
 | Hygon | DCUs | `hy-smi` (JSON) | no |
-| Iluvatar CoreX | GPUs | `ixsmi -q -x` (XML) | no |
+| Iluvatar CoreX | GPUs | `ixsmi -q -x` (XML) | yes |
 | Kunlunxin | XPUs | `xpu_smi` | no |
 | MetaX | GPUs | `mx-smi` | no |
 | Moore Threads | GPUs | `mthreads-gmi` | no |
