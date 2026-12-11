@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	"github.com/moezdil/siltide/internal/device"
 )
@@ -47,6 +48,11 @@ type ixLog struct {
 		Power  string `xml:"power_readings>gpu_power_draw"`
 		Board  string `xml:"power_readings>board_power_draw"`
 		Limit  string `xml:"power_readings>current_gpu_power_limit"`
+		Procs  []struct {
+			PID  string `xml:"pid"`
+			Name string `xml:"process_name"`
+			Mem  string `xml:"used_memory"`
+		} `xml:"processes>process_info"`
 	} `xml:"gpu"`
 }
 
@@ -76,6 +82,22 @@ func parseIxsmi(data []byte) ([]device.Device, error) {
 			set(m, device.Power, g.Board, 1)
 		}
 		set(m, device.PowerCap, g.Limit, 1)
+		for _, p := range g.Procs {
+			pid, err := strconv.Atoi(strings.TrimSpace(p.PID))
+			if err != nil {
+				continue
+			}
+			name := strings.TrimSpace(p.Name)
+			pr := device.Process{PID: pid, Name: firstWord(name), Metrics: device.Metrics{}}
+			// process_name is a full command line for some runtimes and a
+			// bare name ("VLLM::EngineCore") for others. Leave Command
+			// empty in the second case so /proc fills it in.
+			if strings.ContainsAny(name, " \t") {
+				pr.Command = name
+			}
+			setBytes(pr.Metrics, device.MemUsed, p.Mem, "mib")
+			d.Procs = append(d.Procs, pr)
+		}
 		out = append(out, d)
 	}
 	return out, nil

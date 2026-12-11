@@ -3,6 +3,9 @@ Captured vendor tool output used as parser fixtures.
 efsmi.txt      github.com/rongxinzy/suanctl src/collectors/fixtures/efsmi_query.txt (MIT)
 efsmi_old.txt  github.com/hawkli-1994/gpu_tools pkg/gpu/enflame/testdata/efs.txt (Apache-2.0)
 ixsmi.xml      github.com/hawkli-1994/gpu_tools pkg/gpu/ix/testdata/ixsmi.xml (Apache-2.0)
+ixsmi_corex5.xml captured on a 4x Iluvatar MR-V100 host, CoreX 5.0.0 / driver 5.0.0;
+               first two devices kept, one holding a vLLM worker;
+               serials and UUIDs replaced with placeholders
 hysmi.json     github.com/open-beagle/gpustack tests/detectors/rocm_smi/data/hygon-gpu-24.04.3-rocm-smi.json (Apache-2.0)
 xpusmi.txt     github.com/xyDong0223/infer-forge-harness tests/unit/test_memory_budget.py
 cnmon.txt      device rows from the PaddlePaddle MLU install guide; frame reconstructed
